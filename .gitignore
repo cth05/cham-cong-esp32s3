@@ -1,0 +1,43 @@
+# Bí mật và dữ liệu riêng: KHÔNG đưa lên GitHub
+config.json
+mang_noi_bo.json
+gia_lap/trang_thai.json
+sao_luu/
+
+# File sinh ra khi build ESP-IDF
+build/
+managed_components/
+sdkconfig.old
+*.bin
+*.elf
+*.map
+
+# Python, Office, hệ điều hành
+__pycache__/
+*.pyc
+~$*
+*.tmp
+Thumbs.db
+desktop.ini
+
+# File nén tự tạo (có thể chứa bản build hoặc cấu hình riêng)
+*.rar
+*.zip
+*.7z
+
+# Repo công khai: không đưa tài liệu có họ tên, mã sinh viên, ảnh chụp có tên người
+De_cuong_*.docx
+bao_cao/*.docx
+bao_cao/*.pdf
+bao_cao/hinh_ket_qua/dashboard_*.png
+bao_cao/hinh_ket_qua/hop_tb_*.png
+luu_tru/firmware_cu/thu_faceid/faces/
+
+# Chỉ đưa source code, sơ đồ mạch và file hỗ trợ; báo cáo và tài liệu thiết kế giữ ở máy
+bao_cao/
+thiet_ke_chuc_nang.md
+luong_hoat_dong.md
+danh_sach_linh_kien.png
+
+# Firmware cũ, firmware thử linh kiện: chỉ giữ ở máy
+luu_tru/

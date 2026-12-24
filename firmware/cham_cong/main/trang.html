@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Màn hình chấm công</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg:#f4f6f9; --card:#fff; --ink:#1b2430; --sub:#5a6675; --line:#d9dfe7; --ok:#14764a; --okbg:#e2f5ea; --bad:#b3261e; --badbg:#fdebe9; --waitbg:#eef1f5; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#12161c; --card:#1b212a; --ink:#e8edf3; --sub:#9aa7b6; --line:#303946; --ok:#6fd8a3; --okbg:#153426; --bad:#ff9a91; --badbg:#3d1d1b; --waitbg:#242c37; } }
+  * { box-sizing:border-box }
+  body { margin:0; font:16px/1.5 "Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--ink) }
+  header { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:baseline; justify-content:space-between; padding:16px 24px }
+  h1 { font-size:20px; margin:0 } h2 { font-size:16px; margin:0 0 10px }
+  #clock { font-size:20px; font-variant-numeric:tabular-nums }
+  main { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr); gap:20px; padding:0 24px 24px; max-width:1240px; margin:auto }
+  @media (max-width:860px) { main { grid-template-columns:minmax(0,1fr) } header, main { padding-left:16px; padding-right:16px } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:20px }
+  .view { position:relative; aspect-ratio:4/3; background:#000; border-radius:8px; overflow:hidden }
+  .view.mirror .flip { transform:scaleX(-1) }
+  .flip, .flip img, .flip svg { position:absolute; inset:0; width:100%; height:100% }
+  #box { fill:none; stroke-width:3; vector-effect:non-scaling-stroke }
+  .cover { position:absolute; inset:0; display:grid; place-items:center; text-align:center; padding:24px; color:#fff; background:rgba(0,0,0,.78) }
+  .tools { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; margin-top:12px; color:var(--sub); font-size:14px }
+  .box { border-radius:12px; padding:20px; margin-bottom:20px; background:var(--waitbg); color:var(--sub); min-height:104px }
+  .box.ok { background:var(--okbg); color:var(--ok) } .box.bad { background:var(--badbg); color:var(--bad) }
+  .big { font-size:26px; font-weight:600; line-height:1.25; overflow-wrap:anywhere } .small { margin-top:4px }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:6px 16px; margin:0 } dt { color:var(--sub) } dd { margin:0; font-weight:600 }
+  .muted { color:var(--sub) } .ok { color:var(--ok) } .bad { color:var(--bad) }
+  ol { margin:0; padding-left:20px } li { margin:2px 0 }
+  [hidden] { display:none !important }
+</style>
+</head>
+<body>
+<header><h1>Màn hình chấm công</h1><span id="clock" aria-live="off"></span></header>
+<main>
+  <section>
+    <div class="card">
+      <div class="view mirror" id="view">
+        <div class="flip"><img id="cam" alt="Hình trực tiếp từ camera"><svg viewBox="0 0 320 240" preserveAspectRatio="none" aria-hidden="true"><rect id="box" hidden></rect></svg></div>
+        <div class="cover" id="cover">Đang mở camera…</div>
+      </div>
+      <div class="tools">
+        <label><input type="checkbox" id="mirror" checked> Lật như gương</label>
+        <span id="stat" style="margin-left:auto"></span>
+      </div>
+    </div>
+  </section>
+  <section>
+    <div class="box" id="mat" role="status"><div class="big" id="matTen">Chưa thấy khuôn mặt</div><div class="small" id="matChi">Đứng cách camera khoảng 40 đến 60 cm.</div></div>
+    <div class="box" id="sk" role="status"><div class="small">Lượt chấm công gần nhất</div><div class="big" id="skTen">Chưa có</div><div class="small" id="skChi"></div></div>
+    <div class="card">
+      <h2>Trạng thái</h2>
+      <dl>
+        <dt>Cửa</dt><dd id="cua">…</dd>
+        <dt>Thiết bị</dt><dd id="khoa">…</dd>
+        <dt>Đèn</dt><dd id="den">…</dd>
+        <dt>Cảm biến PIR</dt><dd id="pir">…</dd>
+        <dt>Máy chủ</dt><dd id="tb">…</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h2>Cách chấm công</h2>
+      <ol class="muted">
+        <li>Khuôn mặt: bấm <b>*</b> trên bàn phím rồi nhìn thẳng vào camera.</li>
+        <li>Vân tay: đặt ngón tay đã đăng ký lên cảm biến.</li>
+        <li>Đèn chói hoặc tối quá: bấm <b>nút BOOT</b> trên bo để tắt hoặc bật đèn.</li>
+        <li>Điện thoại: vào trang mở cửa <span id="moCua"></span>, nhập mã nhân viên và mật khẩu.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<script>
+// Màn hình chỉ để xem: không có nút gửi lệnh xuống bo.
+const $ = id => document.getElementById(id);
+let nv = {}, henTai, hong = 0;
+const KET_QUA = { sai: 'Không nhận ra', tu_choi_ngoai_lich: 'Ngoài lịch, không được vào', tu_choi_dang_khoa: 'Thiết bị đang bị khóa', tu_choi_chua_co_gio: 'Bo chưa có giờ', het_gio_cho: 'Không thấy khuôn mặt' };
+const GIO = { dung_gio: 'Đúng giờ', di_muon: 'Đi muộn', ve_som: 'Về sớm' };
+const ten = ma => nv[ma] ? `${nv[ma]} (${ma})` : ma === 'ADMIN' ? 'Quản trị viên' : ma;
+const dat = (id, t, k) => { $(id).textContent = t; if (k !== undefined) $(id).className = k; };
+$('moCua').textContent = location.host;
+
+function dongHo() { $('clock').textContent = new Date().toLocaleString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
+setInterval(dongHo, 1000); dongHo();
+
+function hienMat(m, quet) {
+  const b = $('box'), o = m.o;
+  if (!o) b.setAttribute('hidden', '');
+  else {
+    b.removeAttribute('hidden'); b.style.stroke = { quen: '#2ecc71', la: '#ff5a4f', nho: '#f0b429' }[m.tt] || '#4c8dff';
+    b.setAttribute('x', o[0]); b.setAttribute('y', o[1]); b.setAttribute('width', Math.max(0, o[2] - o[0])); b.setAttribute('height', Math.max(0, o[3] - o[1]));
+  }
+  if (m.ms) $('stat').textContent = `Nhận diện: ${m.ms} ms`;
+  const pt = Math.round(Math.max(0, m.giong || 0) * 100) + '%';
+  const [k, t, d] = m.tt === 'quen' ? ['box ok', ten(m.ten), `Độ giống ${pt}`]
+    : m.tt === 'la' ? ['box bad', 'Chưa nhận ra', 'Khuôn mặt chưa được đăng ký hoặc chưa rõ']
+    : m.tt === 'nhieu' ? ['box', 'Nhiều khuôn mặt', 'Chỉ để một người trước camera.']
+    : m.tt === 'nho' ? ['box', 'Lại gần hơn', 'Khuôn mặt còn quá nhỏ.']
+    : ['box', quet ? 'Đang quét…' : 'Chưa thấy khuôn mặt', quet ? 'Nhìn thẳng vào camera.' : 'Đứng cách camera khoảng 40 đến 60 cm.'];
+  $('mat').className = k; dat('matTen', t); dat('matChi', d);
+}
+function hienSuKien(sk) {
+  if (!sk) return;
+  const dung = sk.ketQua === 'thanh_cong';
+  $('sk').className = 'box ' + (dung ? 'ok' : 'bad');
+  dat('skTen', sk.maNV ? ten(sk.maNV) : 'Không rõ');
+  dat('skChi', dung ? (GIO[sk.gioCong] || 'Đã mở cửa') : (KET_QUA[sk.ketQua] || sk.ketQua));
+}
+
+async function tai() {
+  clearTimeout(henTai);
+  try {
+    const nd = await (await fetch('/api/tt', { signal: AbortSignal.timeout(6000) })).json();
+    if (hong > 1) $('cam').src = '/hinh?' + Date.now();
+    hong = 0;
+    nv = nd.nhanVien || {};
+    $('cover').hidden = nd.camera && nd.mat.tt !== 'loi';
+    if (!nd.camera || nd.mat.tt === 'loi') $('cover').textContent = 'Không nhận được camera.';
+    else if (!$('cam').getAttribute('src')) $('cam').src = '/hinh?' + Date.now();
+    hienMat(nd.mat, nd.quet); hienSuKien(nd.suKien);
+    dat('cua', !nd.cuaKetNoi ? 'Mất kết nối khóa cửa' : nd.cua === 'mo' ? 'Đang mở' : 'Đang đóng', !nd.cuaKetNoi ? 'bad' : nd.cua === 'mo' ? 'ok' : '');
+    dat('khoa', nd.khoa ? 'Đang bị khóa, liên hệ quản trị viên' : 'Sẵn sàng', nd.khoa ? 'bad' : 'ok');
+    const cd = { bat_tay: ' (bật bằng nút BOOT)', tat_tay: ' (tắt bằng nút BOOT, tự bật lại khi người sau đến)' }[nd.denCheDo] || ' (tự động theo PIR)';
+    dat('den', (nd.den ? 'Đang sáng' : 'Đang tắt') + cd, nd.den ? 'ok' : '');
+    dat('pir', nd.pir === 'lam_nong' ? 'Đang khởi động (khoảng 1 phút)' : nd.pir === 'ket' ? 'Có thể bị kẹt, báo quản trị viên' : nd.pirMuc ? 'Có người' : 'Không có người', nd.pir === 'ket' ? 'bad' : nd.pirMuc ? 'ok' : '');
+    dat('tb', nd.thingsboard ? 'Đã kết nối' : 'Chưa kết nối (vẫn chấm công được)', nd.thingsboard ? 'ok' : 'muted');
+  } catch {
+    if (++hong > 1) { $('cover').hidden = false; $('cover').textContent = 'Mất kết nối với bo, đang thử lại…'; $('box').setAttribute('hidden', ''); }
+  }
+  henTai = setTimeout(tai, 400);
+}
+$('mirror').onchange = e => $('view').classList.toggle('mirror', e.target.checked);
+$('cam').onerror = () => { $('cover').hidden = false; $('cover').textContent = 'Đã đủ 2 người đang xem camera, hãy thử lại sau.'; };
+tai();
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mở cửa</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg:#f4f6f9; --card:#fff; --ink:#1b2430; --sub:#5a6675; --line:#d9dfe7; --blue:#1f5fd6; --ok:#14764a; --okbg:#e2f5ea; --bad:#b3261e; --badbg:#fdebe9; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#12161c; --card:#1b212a; --ink:#e8edf3; --sub:#9aa7b6; --line:#303946; --blue:#6ea0ff; --ok:#6fd8a3; --okbg:#153426; --bad:#ff9a91; --badbg:#3d1d1b; } }
+  * { box-sizing:border-box }
+  body { margin:0; font:17px/1.5 "Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--ink) }
+  form { max-width:420px; margin:6vh auto; padding:20px; background:var(--card); border:1px solid var(--line); border-radius:12px }
+  h1 { font-size:22px; margin:0 0 16px }
+  label { display:block; margin:12px 0 6px }
+  input { width:100%; padding:12px; font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:8px }
+  button { width:100%; margin-top:18px; padding:12px; font:inherit; font-weight:600; color:#fff; background:#1f5fd6; border:0; border-radius:8px; cursor:pointer }
+  button:disabled { opacity:.5; cursor:default }
+  :focus-visible { outline:3px solid var(--blue); outline-offset:2px }
+  #kq { margin:16px 0 0; padding:12px; border-radius:8px; min-height:24px } #kq:empty { padding:0 }
+  #kq.ok { background:var(--okbg); color:var(--ok) } #kq.bad { background:var(--badbg); color:var(--bad) }
+  p.phu { color:var(--sub); font-size:14px; margin:14px 0 0 }
+</style>
+</head>
+<body>
+<form id="f">
+  <h1>Mở cửa công ty</h1>
+  <label for="ma">Mã nhân viên</label>
+  <input id="ma" autocomplete="username" autocapitalize="characters" maxlength="8" placeholder="NV01" required>
+  <label for="mk">Mật khẩu</label>
+  <input id="mk" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" required>
+  <button id="nut">Mở cửa</button>
+  <p id="kq" role="status"></p>
+  <p class="phu">Mở cửa ở đây được tính là chấm công. Sai mật khẩu 3 lần liên tiếp thì thiết bị bị khóa.</p>
+</form>
+<script>
+const $ = id => document.getElementById(id);
+const GIO = { dung_gio: 'Đúng giờ', di_muon: 'Đi muộn', ve_som: 'Về sớm' };
+const LOI = {
+  sai_mat_khau: 'Sai mật khẩu.', khong_co_nhan_vien: 'Không có mã nhân viên này.', ngoai_lich: 'Ngoài lịch, bạn chưa được vào lúc này.',
+  dang_khoa: 'Thiết bị đang bị khóa. Hãy gọi quản trị viên.', chua_co_gio: 'Bo chưa có giờ nên chưa chấm công được. Hãy thử lại sau ít phút.',
+  mat_noi: 'Bo đang bận, hãy thử lại.'
+};
+const hien = (t, k) => { $('kq').textContent = t; $('kq').className = k; };
+$('ma').value = localStorage.getItem('ma') || '';
+$('f').onsubmit = async ev => {
+  ev.preventDefault();
+  const nguoi = $('ma').value.trim().toUpperCase(), matKhau = $('mk').value;
+  $('mk').value = ''; $('nut').disabled = true; hien('Đang gửi…', '');
+  try {
+    const r = await fetch('/api/mo_cua', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nguoi, matKhau }), signal: AbortSignal.timeout(9000) });
+    const kq = await r.json();
+    if (kq.ok) { localStorage.setItem('ma', nguoi); hien(`Mời ${kq.ten} vào. ${GIO[kq.gioCong] || ''}`.trim(), 'ok'); }
+    else hien(LOI[kq.loi] || 'Chưa mở được cửa, hãy thử lại.', 'bad');
+  } catch { hien('Không liên lạc được với bo. Hãy kiểm tra đã vào đúng Wi-Fi.', 'bad'); }
+  $('nut').disabled = false;
+  (nguoi ? $('mk') : $('ma')).focus();
+};
+</script>
+</body>
+</html>

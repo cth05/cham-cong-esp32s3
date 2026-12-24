@@ -1,0 +1,13 @@
+{
+  "// ghi chú": "Tiện ích ESP-IDF 2.x lấy bản ESP-IDF từ C:\\Espressif\\tools\\eim_idf.json (trỏ tới D:\\esp\\v5.5.6\\esp-idf). Build vào cùng thư mục với idf.ps1. Không đổi chip (target).",
+  "idf.flashType": "UART",
+  "idf.buildPath": "D:\\esp\\build\\cham_cong",
+  "C_Cpp.default.compileCommands": "D:\\esp\\build\\cham_cong\\compile_commands.json",
+  "files.encoding": "utf8",
+  "files.exclude": {
+    "managed_components": true,
+    "build": true
+  },
+  "idf.port": "COM7",
+  "idf.currentSetup": "D:/esp/v5.5.6/esp-idf"
+}

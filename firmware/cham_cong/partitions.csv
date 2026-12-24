@@ -1,0 +1,7 @@
+# Name,   Type, SubType, Offset,  Size
+# Bốn dòng đầu phải giống demo_faceid để khuôn mặt đã đăng ký trong "storage" không bị mất.
+nvs,       data,  nvs,      0xA000,    20K
+phy_init,  data,  phy,      0xF000,    4K
+factory,   app,   factory,  0x10000,   7000K
+storage,   data,  fat,      ,          1M
+du_lieu,   data,  nvs,      ,          128K

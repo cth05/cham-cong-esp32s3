@@ -1,0 +1,153 @@
+{
+  "version": "2.0.0",
+  "inputs": [
+    {
+      "id": "cong",
+      "type": "promptString",
+      "description": "Cổng COM của ESP32-S3 (bo chấm công)",
+      "default": "COM7"
+    }
+  ],
+  "tasks": [
+    {
+      "label": "1. Build",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\..\\idf.ps1",
+        "cham_cong",
+        "build"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\.."
+      },
+      "problemMatcher": [
+        "$gcc"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "2. Nạp (Flash)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\..\\idf.ps1",
+        "cham_cong",
+        "-p",
+        "${input:cong}",
+        "flash"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\.."
+      },
+      "problemMatcher": [
+        "$gcc"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "3. Xem log (Monitor) - thoát bằng Ctrl+]",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\..\\idf.ps1",
+        "cham_cong",
+        "-p",
+        "${input:cong}",
+        "monitor"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\.."
+      },
+      "problemMatcher": [
+        "$gcc"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "4. Nạp rồi xem log",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\..\\idf.ps1",
+        "cham_cong",
+        "-p",
+        "${input:cong}",
+        "flash",
+        "monitor"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\.."
+      },
+      "problemMatcher": [
+        "$gcc"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "5. Cấu hình (Menuconfig)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\..\\idf.ps1",
+        "cham_cong",
+        "menuconfig"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\.."
+      },
+      "problemMatcher": [
+        "$gcc"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    }
+  ]
+}

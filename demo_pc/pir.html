@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Căn chỉnh PIR</title>
+<style>
+  :root { --bg:#f4f6f9; --card:#fff; --ink:#1b2430; --sub:#5a6675; --line:#d9dfe7; --grid:#e9edf2;
+          --series-1:#257de0; --ok:#14764a; --okbg:#e2f5ea; --warn:#8a5a00; --warnbg:#fff4d6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12161c; --card:#1b212a; --ink:#e8edf3; --sub:#9aa7b6; --line:#303946; --grid:#262e39;
+            --series-1:#338ced; --ok:#6fd8a3; --okbg:#153426; --warn:#f2c35a; --warnbg:#3a2f12; }
+  }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 "Segoe UI", Arial, sans-serif }
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 24px; flex-wrap:wrap }
+  header h1 { font-size:20px; margin:0 } a { color:var(--series-1) }
+  main { max-width:1100px; margin:0 auto; padding:0 24px 32px }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px }
+  h2 { font-size:16px; margin:0 0 10px }
+  .muted { color:var(--sub) }
+  .hang { display:grid; grid-template-columns:1.3fr repeat(4, 1fr); gap:12px; margin-bottom:16px }
+  @media (max-width:800px) { .hang { grid-template-columns:1fr 1fr } }
+  .o { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px }
+  .o .nhan { color:var(--sub); font-size:13px } .o .so { font-size:28px; font-weight:700; line-height:1.2 }
+  .o .phu { color:var(--sub); font-size:12px }
+  #trangthai .so { display:flex; align-items:center; gap:10px; font-size:22px; white-space:nowrap }
+  .cham { width:16px; height:16px; border-radius:50%; background:var(--line); flex:none }
+  .cham.on { background:var(--series-1); box-shadow:0 0 0 4px color-mix(in srgb, var(--series-1) 25%, transparent) }
+  .tren { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:6px }
+  canvas { width:100%; height:120px; display:block; cursor:crosshair }
+  #tip { position:fixed; pointer-events:none; background:var(--ink); color:var(--card); padding:6px 9px; border-radius:6px; font-size:13px; display:none; z-index:5 }
+  table { border-collapse:collapse; width:100%; font-size:14px } th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line) }
+  th { color:var(--sub); font-weight:600 } td.s { font-variant-numeric:tabular-nums }
+  button { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer }
+  button.main { background:#1f5fd6; border-color:#1f5fd6; color:#fff }
+  button:disabled { opacity:.5; cursor:default }
+  .goiy { padding:10px 12px; border-radius:8px; margin:8px 0 0 }
+  .goiy.ok { background:var(--okbg); color:var(--ok) } .goiy.warn { background:var(--warnbg); color:var(--warn) }
+  .hai { display:grid; grid-template-columns:1fr 1fr; gap:16px } @media (max-width:800px) { .hai { grid-template-columns:1fr } }
+  ul.nut { margin:6px 0 0; padding-left:20px } ul.nut li { margin:4px 0 }
+  label.tg { display:flex; align-items:center; gap:8px; cursor:pointer }
+</style>
+</head>
+<body>
+<header>
+  <h1>Căn chỉnh cảm biến PIR</h1>
+  <div><a href="/" style="margin-right:14px">Về trang camera</a><span id="link" class="muted" role="status">Đang tìm bo…</span></div>
+</header>
+<main>
+  <div class="hang">
+    <div class="o" id="trangthai"><div class="nhan">Chân OUT của PIR (GPIO 14)</div>
+      <div class="so"><span class="cham" id="cham"></span><span id="tt">Chưa có dữ liệu</span></div>
+      <div class="phu" id="tt-lau">&nbsp;</div></div>
+    <div class="o"><div class="nhan">Số lần kích</div><div class="so" id="s-lan">0</div><div class="phu">từ lúc đặt lại</div></div>
+    <div class="o"><div class="nhan">Lần kích gần nhất</div><div class="so" id="s-gan">–</div><div class="phu">OUT ở mức 1 bao lâu</div></div>
+    <div class="o"><div class="nhan">Ngắn nhất</div><div class="so" id="s-ngan">–</div><div class="phu">≈ thời gian giữ của núm Tx</div></div>
+    <div class="o"><div class="nhan">Nghỉ gần nhất</div><div class="so" id="s-nghi">–</div><div class="phu">giữa hai lần kích</div></div>
+  </div>
+
+  <div class="card">
+    <div class="tren">
+      <h2 style="margin:0">Hai phút gần nhất</h2>
+      <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap">
+        <label class="tg"><input type="checkbox" id="den"> Đèn trắng tự bật theo PIR</label>
+        <button id="datlai">Đặt lại số liệu</button>
+      </div>
+    </div>
+    <p class="muted" style="margin:0 0 8px">Thanh màu xanh là lúc OUT ở mức 1 (PIR báo có chuyển động). Rê chuột lên thanh để xem thời điểm và độ dài.</p>
+    <canvas id="bd" aria-label="Biểu đồ trạng thái PIR trong 2 phút gần nhất"></canvas>
+    <p class="muted" style="margin:6px 0 0" id="den-gc"></p>
+  </div>
+
+  <div class="hai">
+    <div class="card">
+      <h2>Thử yên tĩnh 60 giây</h2>
+      <p style="margin:0">Bấm bắt đầu, rồi <b>ra khỏi tầm PIR</b> hoặc <b>úp cốc lên PIR</b>. PIR tốt sẽ không kích lần nào. Nên tắt "Đèn trắng tự bật" khi thử.</p>
+      <div style="display:flex; gap:10px; align-items:center; margin-top:10px">
+        <button class="main" id="yt">Bắt đầu thử</button><span id="yt-tt" class="muted"></span>
+      </div>
+      <div id="yt-kq"></div>
+    </div>
+    <div class="card">
+      <h2>Gợi ý chỉnh theo số đo</h2>
+      <div id="goiy"><p class="muted" style="margin:0">Đi qua lại trước PIR vài lần để có số liệu.</p></div>
+      <ul class="nut muted">
+        <li><b>Tx</b> (thời gian giữ): xoay <b>ngược chiều kim đồng hồ</b> là ngắn lại, nên để nhỏ nhất (khoảng 3 s). Firmware tự giữ đèn 15 s.</li>
+        <li><b>Sx</b> (độ nhạy, khoảng 3–7 m): xoay <b>ngược chiều kim đồng hồ</b> là bắt gần hơn.</li>
+        <li><b>Jumper H</b>: còn chuyển động thì OUT giữ mức 1. Nên để H.</li>
+        <li>PIR mới cấp điện cần khoảng 1 phút mới ổn định.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Các lần kích gần đây</h2>
+    <table><thead><tr><th>Bắt đầu</th><th>Kéo dài</th><th>Nghỉ trước đó</th><th>Ghi chú</th></tr></thead><tbody id="bang"></tbody></table>
+    <p class="muted" id="bang-trong" style="margin:8px 0 0">Chưa có lần kích nào.</p>
+  </div>
+</main>
+<div id="tip"></div>
+<script>
+const $ = id => document.getElementById(id);
+const CUA_SO = 120000;          // biểu đồ 2 phút
+let ds = [];                    // các lần kích: { bd: ms bắt đầu, kt: ms kết thúc hoặc null }
+let pir = null, doiLuc = Date.now(), tuDong = null;
+let yt = null;                  // thử yên tĩnh: { het, dem }
+
+const giay = ms => (ms / 1000).toFixed(1).replace('.', ',') + ' s';
+const gio = t => new Date(t).toLocaleTimeString('vi-VN', { hour12: false });
+
+async function cmd(op, name) {
+  try { return (await fetch('/cmd', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op, name }) })).ok; }
+  catch { return false; }
+}
+
+function onIo(e) {
+  const now = Date.now();
+  if (e.tu !== undefined && e.tu !== tuDong) { tuDong = e.tu; $('den').checked = !!e.tu; }
+  $('den-gc').textContent = e.den ? `Đèn trắng đang sáng, tắt sau ${e.den_con} s.` : (e.tu ? 'Đèn trắng đang tắt.' : 'Đèn trắng không tự bật (đang căn chỉnh).');
+  if (e.pir === pir) return;
+  if (pir !== null || e.pir) {          // lần đầu mở trang mà OUT đang 0 thì chưa có gì để ghi
+    if (e.pir) { ds.push({ bd: now, kt: null }); if (yt && now < yt.het) yt.dem++; }
+    else if (ds.length && ds[ds.length - 1].kt === null) ds[ds.length - 1].kt = now;
+  }
+  pir = e.pir; doiLuc = now;
+  if (ds.length > 300) ds = ds.slice(-300);
+  capNhat();
+}
+
+function xong() { return ds.filter(d => d.kt !== null); }
+
+function capNhat() {
+  $('cham').className = 'cham' + (pir ? ' on' : '');
+  $('tt').textContent = pir === null ? 'Chưa có dữ liệu' : pir ? 'Có chuyển động' : 'Yên tĩnh';
+  const x = xong();
+  $('s-lan').textContent = ds.length;
+  $('s-gan').textContent = x.length ? giay(x[x.length - 1].kt - x[x.length - 1].bd) : '–';
+  $('s-ngan').textContent = x.length ? giay(Math.min(...x.map(d => d.kt - d.bd))) : '–';
+  const n = ds.length;
+  $('s-nghi').textContent = n >= 2 && ds[n - 2].kt ? giay(ds[n - 1].bd - ds[n - 2].kt) : '–';
+  // Bảng 15 lần gần nhất
+  const hang = ds.slice(-15).reverse().map((d, i, a) => {
+    const truoc = ds[ds.length - 1 - i - 1];
+    const dai = d.kt ? d.kt - d.bd : null;
+    const ghi = yt && d.bd >= yt.bd && d.bd < yt.het ? 'Trong lúc thử yên tĩnh: báo nhầm' : dai !== null && dai > 8000 ? 'Dài: Tx đang lớn hoặc vẫn có người' : '';
+    return `<tr><td class="s">${gio(d.bd)}</td><td class="s">${dai === null ? 'đang kích…' : giay(dai)}</td><td class="s">${truoc && truoc.kt ? giay(d.bd - truoc.kt) : '–'}</td><td>${ghi}</td></tr>`;
+  });
+  $('bang').innerHTML = hang.join(''); $('bang-trong').hidden = ds.length > 0;
+  goiY();
+}
+
+function goiY() {
+  const x = xong(), g = [];
+  if (x.length >= 2) {
+    const ngan = Math.min(...x.map(d => d.kt - d.bd));
+    if (ngan > 6000) g.push(['warn', `Lần kích ngắn nhất dài ${giay(ngan)}: núm Tx đang để lớn. Xoay Tx ngược chiều kim đồng hồ hết cỡ để còn khoảng 3 s.`]);
+    else g.push(['ok', `Tx ổn: lần kích ngắn nhất ${giay(ngan)}.`]);
+  }
+  if (pir && Date.now() - doiLuc > 20000) g.push(['warn', `OUT đã ở mức 1 liên tục ${giay(Date.now() - doiLuc)}. Có người cử động trong tầm, đèn chiếu vào PIR, hoặc Tx đang lớn. Thử úp cốc lên PIR.`]);
+  if (yt && Date.now() >= yt.het) g.push(yt.dem ? ['warn', `Thử yên tĩnh: PIR kích ${yt.dem} lần dù không có ai. Giảm Sx, để PIR xa đèn, quạt, cửa sổ; thêm tụ 10–100 µF ở chân nguồn PIR.`] : ['ok', 'Thử yên tĩnh: không báo nhầm lần nào.']);
+  $('goiy').innerHTML = g.length ? g.map(([k, t]) => `<p class="goiy ${k}">${t}</p>`).join('') : '<p class="muted" style="margin:0">Đi qua lại trước PIR vài lần để có số liệu.</p>';
+}
+
+// ---- Biểu đồ: trục thời gian 2 phút, thanh khi OUT = 1 ----
+const bd = $('bd'), ctx = bd.getContext('2d');
+let vungTro = [];   // để rê chuột: [{x1, x2, d}]
+function ve() {
+  const dpr = window.devicePixelRatio || 1, w = bd.clientWidth, h = bd.clientHeight;
+  if (bd.width !== w * dpr) { bd.width = w * dpr; bd.height = h * dpr; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+  const css = getComputedStyle(document.documentElement);
+  const now = Date.now(), trai = 8, phai = w - 8, tren = 10, duoi = h - 24;
+  const x = t => trai + (phai - trai) * (1 - (now - t) / CUA_SO);
+  // lưới dọc mỗi 20 s và nhãn
+  ctx.font = '12px "Segoe UI", Arial'; ctx.textAlign = 'center';
+  for (let s = 0; s <= 120; s += 20) {
+    const xx = x(now - s * 1000);
+    ctx.strokeStyle = css.getPropertyValue('--grid'); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(xx, tren); ctx.lineTo(xx, duoi); ctx.stroke();
+    ctx.fillStyle = css.getPropertyValue('--sub'); ctx.fillText(s ? `−${s} s` : 'bây giờ', Math.min(Math.max(xx, 24), w - 24), h - 6);
+  }
+  ctx.strokeStyle = css.getPropertyValue('--line'); ctx.beginPath(); ctx.moveTo(trai, duoi + .5); ctx.lineTo(phai, duoi + .5); ctx.stroke();
+  // thanh
+  vungTro = [];
+  ctx.fillStyle = css.getPropertyValue('--series-1');
+  for (const d of ds) {
+    const kt = d.kt ?? now;
+    if (kt < now - CUA_SO) continue;
+    const x1 = Math.max(trai, x(d.bd)), x2 = Math.max(x1 + 2, x(kt));
+    const r = Math.min(4, (x2 - x1) / 2);
+    ctx.beginPath(); ctx.roundRect(x1, tren + 6, x2 - x1, duoi - tren - 6, [r, r, 0, 0]); ctx.fill();
+    vungTro.push({ x1: x1 - 4, x2: x2 + 4, d });
+  }
+  if (pir !== null) $('tt-lau').textContent = `${pir ? 'Đã kích' : 'Đã yên'} ${giay(now - doiLuc)}`;
+  if (yt) {
+    const con = yt.het - now;
+    $('yt-tt').textContent = con > 0 ? `Còn ${Math.ceil(con / 1000)} s · đã kích ${yt.dem} lần` : `Xong · kích ${yt.dem} lần`;
+    if (con <= 0 && !yt.bao) { yt.bao = true; $('yt').disabled = false; goiY(); }
+  }
+  requestAnimationFrame(ve);
+}
+requestAnimationFrame(ve);
+
+bd.addEventListener('mousemove', ev => {
+  const r = bd.getBoundingClientRect(), mx = ev.clientX - r.left, v = vungTro.find(a => mx >= a.x1 && mx <= a.x2), tip = $('tip');
+  if (!v) { tip.style.display = 'none'; return; }
+  tip.textContent = `${gio(v.d.bd)} · ${v.d.kt ? 'kéo dài ' + giay(v.d.kt - v.d.bd) : 'đang kích'}`;
+  tip.style.display = 'block'; tip.style.left = (ev.clientX + 12) + 'px'; tip.style.top = (ev.clientY - 30) + 'px';
+});
+bd.addEventListener('mouseleave', () => $('tip').style.display = 'none');
+
+$('datlai').onclick = () => { ds = pir ? [{ bd: Date.now(), kt: null }] : []; yt = null; $('yt-tt').textContent = ''; capNhat(); };
+$('den').onchange = async e => { if (!await cmd('P', e.target.checked ? '1' : '0')) { e.target.checked = !e.target.checked; alert('Chưa gửi được lệnh xuống bo.'); } };
+$('yt').onclick = () => { yt = { bd: Date.now(), het: Date.now() + 60000, dem: 0 }; $('yt').disabled = true; goiY(); };
+setInterval(goiY, 2000);
+
+const es = new EventSource('/events');
+es.onmessage = m => {
+  const e = JSON.parse(m.data);
+  if (e.t === 'link') $('link').textContent = e.state === 'connected' ? `Đã kết nối bo (${e.port})` : 'Chưa kết nối bo';
+  else if (e.t === 'io') onIo(e);
+};
+es.onerror = () => $('link').textContent = 'Mất kết nối với máy chủ demo';
+</script>
+</body>
+</html>

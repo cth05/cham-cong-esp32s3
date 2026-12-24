@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo FaceID ESP32-S3</title>
+<style>
+  :root { --bg:#f4f6f9; --card:#fff; --ink:#1b2430; --sub:#5a6675; --line:#d9dfe7; --blue:#1f5fd6; --ok:#14764a; --okbg:#e2f5ea; --bad:#b3261e; --badbg:#fdebe9; --wait:#5a6675; --waitbg:#eef1f5; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#12161c; --card:#1b212a; --ink:#e8edf3; --sub:#9aa7b6; --line:#303946; --blue:#6ea0ff; --ok:#6fd8a3; --okbg:#153426; --bad:#ff9a91; --badbg:#3d1d1b; --wait:#9aa7b6; --waitbg:#242c37; } }
+  * { box-sizing:border-box }
+  body { margin:0; font:16px/1.5 "Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--ink) }
+  header { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; padding:16px 24px }
+  h1 { font-size:20px; margin:0 } h2 { font-size:16px; margin:0 0 12px }
+  main { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr); gap:20px; padding:0 24px 24px; max-width:1240px; margin:auto }
+  @media (max-width:860px) { main { grid-template-columns:minmax(0,1fr) } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:20px }
+  .view { position:relative; aspect-ratio:4/3; background:#000; border-radius:8px; overflow:hidden }
+  .view.mirror .flip { transform:scaleX(-1) }
+  .flip, .flip img, .flip svg { position:absolute; inset:0; width:100%; height:100% }
+  #box { fill:none; stroke-width:3; vector-effect:non-scaling-stroke }
+  .cover { position:absolute; inset:0; display:grid; place-items:center; text-align:center; padding:24px; color:#fff; background:rgba(0,0,0,.78) }
+  .tools { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; margin-top:12px; color:var(--sub); font-size:14px }
+  .tools .stat { margin-left:auto; font-variant-numeric:tabular-nums }
+  #result { border-radius:12px; padding:20px; margin-bottom:20px; background:var(--waitbg); color:var(--wait); min-height:128px }
+  #result.known { background:var(--okbg); color:var(--ok) } #result.unknown { background:var(--badbg); color:var(--bad) }
+  #title { font-size:28px; font-weight:600; line-height:1.25; overflow-wrap:anywhere } #detail { margin-top:4px }
+  label { display:block; margin-bottom:6px }
+  input[type=text] { width:100%; padding:10px 12px; font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:8px }
+  button { font:inherit; padding:9px 14px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer }
+  button:disabled { opacity:.5; cursor:default } button.main { background:#1f5fd6; border-color:#1f5fd6; color:#fff; width:100%; margin-top:10px }
+  button.link { border:0; padding:4px 8px; color:var(--bad); background:none }
+  :focus-visible { outline:3px solid var(--blue); outline-offset:2px }
+  #progress { margin-top:12px } progress { width:100%; height:10px; accent-color:var(--blue) }
+  .tb { display:grid; grid-template-columns:auto 1fr; gap:8px 14px; align-items:center }
+  .den { display:inline-block; width:12px; height:12px; border-radius:50%; background:var(--line); margin-right:6px; vertical-align:-1px }
+  .den.on { background:#f0b429 } .den.ok { background:#2ecc71 }
+  #hoi { position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; z-index:10 }
+  #hoi[hidden] { display:none }
+  #hoi .card { width:min(380px, 90vw); margin:0; text-align:center } #hoi h2 { margin:0 0 6px; font-size:22px }
+  #hoi .nut { display:flex; gap:10px; margin-top:16px } #hoi .nut button { flex:1; padding:12px }
+  #note { margin:10px 0 0; min-height:24px } #note.bad { color:var(--bad) } #note.ok { color:var(--ok) }
+  ul { list-style:none; margin:0; padding:0 } li { display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px solid var(--line) }
+  li span { flex:1; overflow-wrap:anywhere } li small { color:var(--sub) } .row { display:flex; justify-content:space-between; align-items:center }
+  .muted { color:var(--sub) } [hidden] { display:none !important }
+</style>
+</head>
+<body>
+<header><h1>Demo FaceID trên ESP32-S3</h1><div><a href="/pir" style="margin-right:14px">Căn chỉnh PIR</a><span id="link" class="muted" role="status">Đang tìm bo…</span></div></header>
+<main>
+  <section>
+    <div class="card">
+      <div class="view mirror" id="view">
+        <div class="flip"><img id="cam" alt="Hình trực tiếp từ camera của bo"><svg viewBox="0 0 320 240" preserveAspectRatio="none" aria-hidden="true"><rect id="box" hidden></rect></svg></div>
+        <div class="cover" id="cover">Đang chờ bo ESP32-S3…</div>
+      </div>
+      <div class="tools">
+        <label style="margin:0"><input type="checkbox" id="mirror" checked> Lật như gương</label>
+        <button id="rotate">Xoay ảnh 180°</button>
+        <span class="stat" id="stat"></span>
+      </div>
+    </div>
+  </section>
+  <section>
+    <div id="result"><div id="title">Chưa thấy khuôn mặt</div><div id="detail">Đứng cách camera khoảng 40 đến 60 cm.</div></div>
+    <div class="card">
+      <h2 style="margin:0 0 10px">Thiết bị</h2>
+      <div class="tb">
+        <span>PIR</span><span><i class="den" id="d-pir"></i><span id="t-pir">Chưa có dữ liệu</span></span>
+        <span>Đèn trắng</span><span><i class="den" id="d-den"></i><span id="t-den">Chưa có dữ liệu</span></span>
+        <span>Cửa</span><span><i class="den" id="d-cua"></i><span id="t-cua">Chưa có dữ liệu</span></span>
+      </div>
+      <p class="muted" id="t-mo" style="margin:10px 0 0"></p>
+    </div>
+    <form class="card" id="form">
+      <h2>Đăng ký khuôn mặt</h2>
+      <label for="name">Tên người đăng ký</label>
+      <input type="text" id="name" maxlength="31" autocomplete="off" placeholder="Ví dụ: Nguyễn Văn An">
+      <button class="main" id="enroll">Đăng ký</button>
+      <div id="progress" hidden><progress id="bar" max="5" value="0"></progress><button type="button" id="cancel" style="margin-top:8px">Hủy đăng ký</button></div>
+      <p id="note" role="status"></p>
+    </form>
+    <div class="card">
+      <div class="row"><h2 style="margin:0">Đã đăng ký (<span id="count">0</span>)</h2><button class="link" id="clear" hidden>Xóa tất cả</button></div>
+      <ul id="people" style="margin-top:10px"></ul>
+      <p class="muted" id="empty" style="margin:0">Chưa có ai. Nhập tên ở trên để đăng ký.</p>
+    </div>
+  </section>
+</main>
+<div id="hoi" hidden role="dialog" aria-modal="true" aria-labelledby="hoi-ten">
+  <div class="card">
+    <p class="muted" style="margin:0">Đã nhận ra</p>
+    <h2 id="hoi-ten"></h2>
+    <p style="margin:0">Mở cửa cho người này?</p>
+    <div class="nut"><button id="hoi-khong">Không</button><button class="main" id="hoi-mo" style="margin:0">Mở cửa</button></div>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const HINTS = ['Nhìn thẳng vào camera', 'Giữ nguyên, nhìn thẳng', 'Hơi nghiêng mặt sang trái', 'Hơi nghiêng mặt sang phải', 'Nhìn thẳng lại lần cuối'];
+const LINK = { searching: 'Chưa thấy bo. Hãy cắm cáp USB.', busy: 'Cổng của bo đang bị chương trình khác dùng. Hãy đóng chương trình đó.', silent: 'Bo đã cắm nhưng chưa gửi hình. Hãy nạp firmware demo_faceid.' };
+let people = [], enrolling = false, connected = false, boxTimer;
+
+async function cmd(op, name) {
+  try { return (await fetch('/cmd', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op, name }) })).ok; }
+  catch { return false; }
+}
+function note(text, kind = '') { $('note').textContent = text; $('note').className = kind; }
+function show(kind, title, detail) { $('result').className = kind; $('title').textContent = title; $('detail').textContent = detail; }
+function setEnrolling(on) { enrolling = on; $('progress').hidden = !on; $('name').disabled = on; $('enroll').hidden = on; $('enroll').disabled = !connected; }
+function paintBox(color) { $('box').style.stroke = color; }
+
+function onLink(e) {
+  connected = e.state === 'connected';
+  $('link').textContent = connected ? `Đã kết nối bo (${e.port})` : 'Chưa kết nối bo';
+  $('cover').hidden = connected; $('cover').textContent = LINK[e.state] || '';
+  if (connected) $('cam').src = '/stream?' + Date.now(); else { $('box').toggleAttribute('hidden', true); show('', 'Chưa có hình', 'Đang chờ bo.'); setEnrolling(false); }
+  $('enroll').disabled = $('rotate').disabled = !connected;
+}
+function onBox([x1, y1, x2, y2]) {
+  const b = $('box'); b.removeAttribute('hidden');
+  b.setAttribute('x', x1); b.setAttribute('y', y1); b.setAttribute('width', Math.max(0, x2 - x1)); b.setAttribute('height', Math.max(0, y2 - y1));
+  if (enrolling) paintBox('#4c8dff');
+  clearTimeout(boxTimer); boxTimer = setTimeout(() => b.setAttribute('hidden', ''), 1200);
+}
+function onFace(e) {
+  if (e.state === 'none' || e.state === 'many') $('box').setAttribute('hidden', '');
+  if (e.state === 'small') paintBox('#f0b429');
+  if (enrolling) return;
+  const pct = v => (v * 100).toFixed(0) + '%';
+  if (e.state === 'known') { show('known', e.name, `Độ giống ${pct(e.sim)}`); paintBox('#2ecc71'); hoiMoCua(e.name); }
+  else if (e.state === 'unknown') { show('unknown', 'Người lạ', people.length ? `Giống nhất chỉ ${pct(Math.max(0, e.sim))}, chưa đủ để nhận` : 'Chưa có ai được đăng ký'); paintBox('#ff5a4f'); }
+  else if (e.state === 'many') show('', 'Nhiều khuôn mặt', 'Chỉ để một người trước camera.');
+  else if (e.state === 'small') show('', 'Lại gần hơn', 'Khuôn mặt còn quá nhỏ.');
+  else show('', 'Chưa thấy khuôn mặt', 'Đứng cách camera khoảng 40 đến 60 cm.');
+  if (e.ms) $('stat').textContent = `Nhận diện: ${e.ms} ms`;
+}
+function onEnroll(e) {
+  if (e.status === 'progress') {
+    setEnrolling(true); $('bar').max = e.total; $('bar').value = e.step;
+    show('', HINTS[e.step] || 'Nhìn vào camera', `Đang đăng ký ${e.name}, mẫu ${e.step + 1} trên ${e.total}`); note(''); return;
+  }
+  if (e.status === 'mismatch') { note('Khuôn mặt khác với mẫu đầu. Chỉ một người đứng trước camera.', 'bad'); return; }
+  setEnrolling(false);
+  const text = { done: `Đã đăng ký ${e.name}.`, timeout: 'Hết 30 giây mà chưa đủ mẫu. Hãy đứng gần hơn, đủ sáng rồi thử lại.', exists: `Khuôn mặt này đã đăng ký với tên ${e.other}. Hãy xóa tên đó trước.`, full: 'Bộ nhớ khuôn mặt đã đầy. Hãy xóa bớt.', cancelled: 'Đã hủy đăng ký.', error: 'Không lưu được vào bộ nhớ của bo.' }[e.status];
+  note(text || '', e.status === 'done' ? 'ok' : e.status === 'cancelled' ? '' : 'bad');
+  if (e.status === 'done') $('name').value = '';
+}
+function onPeople(list) {
+  people = list; $('count').textContent = list.length; $('empty').hidden = list.length > 0; $('clear').hidden = !list.length;
+  $('people').replaceChildren(...list.map(p => {
+    const li = document.createElement('li'), s = document.createElement('span'), n = document.createElement('small'), b = document.createElement('button');
+    s.textContent = p.name; n.textContent = `${p.n} mẫu`; b.textContent = 'Xóa'; b.className = 'link'; b.setAttribute('aria-label', `Xóa ${p.name}`);
+    b.onclick = () => confirm(`Xóa khuôn mặt của ${p.name}?`) && cmd('X', p.name);
+    li.append(s, n, b); return li;
+  }));
+}
+
+// ---- Hỏi mở cửa khi nhận ra người đã đăng ký ----
+let cuaMo = false, boQua = {};  // bấm "Không" thì không hỏi lại người đó trong 10 giây
+function hoiMoCua(ten) {
+  if (!$('hoi').hidden || cuaMo || (boQua[ten] || 0) > Date.now()) return;
+  $('hoi-ten').textContent = ten; $('hoi').hidden = false; $('hoi-mo').focus();
+}
+function dongHoi() { const t = $('hoi-ten').textContent; boQua[t] = Date.now() + 10000; $('hoi').hidden = true; }
+$('hoi-khong').onclick = dongHoi;
+$('hoi-mo').onclick = async () => { $('hoi').hidden = true; if (!await cmd('O')) $('t-mo').textContent = 'Chưa gửi được lệnh xuống bo.'; };
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('hoi').hidden) dongHoi(); });
+function onIo(e) {
+  cuaMo = !!e.cua;
+  $('d-pir').className = 'den' + (e.pir ? ' on' : ''); $('t-pir').textContent = e.pir ? 'Có chuyển động' : 'Không có chuyển động';
+  $('d-den').className = 'den' + (e.den ? ' on' : ''); $('t-den').textContent = e.den ? `Đang sáng, tắt sau ${e.den_con} s` : 'Tắt';
+  $('d-cua').className = 'den' + (e.cua ? ' ok' : ''); $('t-cua').textContent = e.cua ? `Đang mở, đóng sau ${e.cua_con} s` : 'Đóng';
+}
+function onDoor(e) {
+  const t = { open: 'Đã mở cửa.', closed: 'Cửa đã đóng lại.', refused: 'Bo từ chối mở: quá 15 giây kể từ lúc nhận ra khuôn mặt. Hãy đứng trước camera rồi thử lại.' }[e.status];
+  $('t-mo').textContent = t || '';
+}
+
+$('form').onsubmit = async ev => {
+  ev.preventDefault();
+  if (enrolling) return;
+  const name = $('name').value.trim();
+  if (!name) { note('Hãy nhập tên trước.', 'bad'); $('name').focus(); return; }
+  if (people.some(p => p.name === name) && !confirm(`${name} đã có. Đăng ký lại và thay mẫu cũ?`)) return;
+  if (!await cmd('E', name)) note('Chưa gửi được lệnh xuống bo.', 'bad');
+};
+$('cancel').onclick = () => cmd('Q');
+$('rotate').onclick = () => cmd('R');
+$('clear').onclick = () => confirm('Xóa tất cả khuôn mặt đã đăng ký?') && cmd('C');
+$('mirror').onchange = e => $('view').classList.toggle('mirror', e.target.checked);
+
+const es = new EventSource('/events');
+es.onmessage = m => {
+  const e = JSON.parse(m.data);
+  if (e.t === 'link') onLink(e); else if (e.t === 'box') onBox(e.box); else if (e.t === 'face') onFace(e);
+  else if (e.t === 'enroll') onEnroll(e); else if (e.t === 'people') onPeople(e.people);
+  else if (e.t === 'io') onIo(e); else if (e.t === 'door') onDoor(e);
+  else if (e.t === 'error') { $('cover').hidden = false; $('cover').textContent = 'Bo không nhận được camera. Hãy kiểm tra cáp camera.'; }
+};
+es.onerror = () => onLink({ state: 'searching' });
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+menu "Cham cong"
+
+    config CHAM_CONG_LENH_THU
+        bool "Cho phep gia lap van tay, khuon mat, ban phim qua cap USB"
+        default y
+        help
+            Dung khi chua lap cam bien. Ai cam duoc cap USB deu mo duoc cua,
+            nen phai tat truoc khi dung that.
+
+    config CHAM_CONG_TRANG_CAMERA
+        bool "Mo man hinh camera /camera (chi xem) qua Wi-Fi"
+        default y
+        help
+            Trang chay tren bo bang HTTP thuong, khong dang nhap, chi xem: ai trong cung Wi-Fi cung xem duoc hinh camera.
+            Trang mo cua cho nhan vien (/) luon bat, khong phu thuoc muc nay.
+
+endmenu

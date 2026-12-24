@@ -1,0 +1,11 @@
+{
+  "version": 4,
+  "configurations": [
+    {
+      "name": "khoa_cua",
+      "compileCommands": "D:\\esp\\build\\khoa_cua\\compile_commands.json",
+      "cStandard": "c17",
+      "cppStandard": "gnu++20"
+    }
+  ]
+}

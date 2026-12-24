@@ -1,0 +1,49 @@
+.cc { --ink: #1b2430; --sub: #566170; --line: #dbe1e9; --soft: #f4f6f9; --blue: #1f5fd6; --ok: #14764a; --okbg: #e2f5ea; --bad: #b3261e; --badbg: #fdebe9; --warn: #8a5300; --warnbg: #fdf1d6;
+  height: 100%; overflow: auto; padding: 4px 8px 8px; color: var(--ink); font-size: 14px; line-height: 1.45; }
+.cc * { box-sizing: border-box; }
+.cc h3 { margin: 0 0 12px; font-size: 17px; font-weight: 600; }
+.cc p { margin: 0; font: inherit; letter-spacing: normal; }
+.cc .phu { color: var(--sub); }
+.cc .hang { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cc .dau { justify-content: space-between; margin-bottom: 12px; }
+.cc .dau h3 { margin: 0; }
+/* Leaves room for the fullscreen icon ThingsBoard draws in the corner. */
+.cc .dau > :last-child { margin-right: 34px; }
+.cc .the { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.cc .o { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.cc .o b { display: block; font-size: 17px; font-weight: 600; }
+.cc button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+.cc button:hover { border-color: #aab4c2; }
+.cc button:disabled { opacity: .5; cursor: default; }
+.cc button.chinh { background: var(--blue); border-color: var(--blue); color: #fff; }
+.cc button.do { border-color: #e3a19b; color: var(--bad); }
+.cc button.nho { padding: 5px 10px; }
+.cc input, .cc select { font: inherit; color: inherit; padding: 7px 10px; border: 1px solid #b9c2ce; border-radius: 8px; background: #fff; }
+.cc label { display: inline-flex; flex-direction: column; gap: 4px; color: var(--sub); }
+.cc label input, .cc label select { color: var(--ink); }
+.cc label.ngang { flex-direction: row; align-items: center; gap: 8px; color: var(--ink); }
+.cc :focus-visible { outline: 3px solid #8fb4f5; outline-offset: 1px; }
+.cc table { width: 100%; border-collapse: collapse; }
+.cc th { text-align: left; font-weight: 600; color: var(--sub); border-bottom: 2px solid var(--line); padding: 7px 8px; white-space: nowrap; position: sticky; top: 0; background: #fff; }
+.cc td { border-bottom: 1px solid var(--line); padding: 7px 8px; vertical-align: middle; }
+.cc .bang { overflow-x: auto; }
+.cc .nhan { display: inline-block; padding: 2px 10px; border-radius: 99px; background: var(--soft); white-space: nowrap; }
+.cc .tot { background: var(--okbg); color: var(--ok); }
+.cc .xau { background: var(--badbg); color: var(--bad); }
+.cc .canh { background: var(--warnbg); color: var(--warn); }
+.cc .bao { min-height: 21px; margin-top: 10px; }
+.cc .bao.tot, .cc .bao.xau, .cc .bao.canh { padding: 9px 12px; border-radius: 8px; }
+.cc .ngay button { min-width: 44px; padding: 7px 8px; }
+.cc .ngay button[aria-pressed=true] { background: #e3edfd; border-color: var(--blue); color: #17479f; font-weight: 600; }
+.cc fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px 12px; margin: 0 0 12px; }
+.cc legend { padding: 0 6px; font-weight: 600; }
+.cc .khung { margin-top: 10px; }
+.cc dialog { border: 0; border-radius: 14px; padding: 22px; width: min(380px, calc(100vw - 32px)); color: var(--ink); box-shadow: 0 16px 48px rgba(0, 0, 0, .28); }
+.cc dialog::backdrop { background: rgba(15, 22, 32, .5); }
+.cc dialog label { display: flex; margin: 12px 0; }
+.cc dialog input { width: 100%; font-size: 16px; }
+.cc dialog .hang { justify-content: flex-end; margin-top: 16px; }
+.cc .mo-cua { max-width: 380px; margin: 0 auto; padding: 16px 4px; }
+.cc .mo-cua label { display: flex; margin-bottom: 14px; }
+.cc .mo-cua input { font-size: 18px; padding: 12px; }
+.cc .mo-cua button { width: 100%; padding: 14px; font-size: 17px; }

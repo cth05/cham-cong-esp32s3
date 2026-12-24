@@ -1,0 +1,542 @@
+{
+  "title": "Chấm công - Chuyên cần",
+  "name": "Chấm công - Chuyên cần",
+  "image": null,
+  "mobileHide": false,
+  "mobileOrder": null,
+  "configuration": {
+    "description": "Đề tài chấm công ESP32-S3",
+    "widgets": {
+      "6d0cb75b-11d1-5d15-b9ad-a60968726f13": {
+        "id": "6d0cb75b-11d1-5d15-b9ad-a60968726f13",
+        "sizeX": 24,
+        "sizeY": 11,
+        "row": 0,
+        "col": 0,
+        "typeFullFqn": "tenant.cham_cong",
+        "type": "latest",
+        "config": {
+          "showTitle": false,
+          "title": "Chuyên cần",
+          "backgroundColor": "#ffffff",
+          "color": "rgba(0, 0, 0, 0.87)",
+          "padding": "12px",
+          "dropShadow": true,
+          "enableFullscreen": true,
+          "enableDataExport": false,
+          "borderRadius": "10px",
+          "widgetStyle": {},
+          "widgetCss": "",
+          "titleStyle": {
+            "fontSize": "16px",
+            "fontWeight": 500
+          },
+          "showTitleIcon": false,
+          "useDashboardTimewindow": false,
+          "showLegend": false,
+          "actions": {},
+          "noDataDisplayMessage": "",
+          "datasources": [
+            {
+              "type": "entity",
+              "name": null,
+              "entityAliasId": "54debea6-d10f-5b63-a84b-2e7a62da9e43",
+              "filterId": null,
+              "dataKeys": [
+                {
+                  "name": "cua",
+                  "type": "timeseries",
+                  "label": "cua",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.01
+                },
+                {
+                  "name": "khoaThietBi",
+                  "type": "timeseries",
+                  "label": "khoaThietBi",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.02
+                },
+                {
+                  "name": "soLanSai",
+                  "type": "timeseries",
+                  "label": "soLanSai",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.03
+                },
+                {
+                  "name": "stt",
+                  "type": "timeseries",
+                  "label": "stt",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.04
+                },
+                {
+                  "name": "suKien",
+                  "type": "timeseries",
+                  "label": "suKien",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.05
+                },
+                {
+                  "name": "maNV",
+                  "type": "timeseries",
+                  "label": "maNV",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.06
+                },
+                {
+                  "name": "ketQua",
+                  "type": "timeseries",
+                  "label": "ketQua",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.07
+                },
+                {
+                  "name": "active",
+                  "type": "attribute",
+                  "label": "active",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.08
+                },
+                {
+                  "name": "nhanVien",
+                  "type": "attribute",
+                  "label": "nhanVien",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.09
+                },
+                {
+                  "name": "lichVaoCua",
+                  "type": "attribute",
+                  "label": "lichVaoCua",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.1
+                },
+                {
+                  "name": "gioLam",
+                  "type": "attribute",
+                  "label": "gioLam",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.11
+                },
+                {
+                  "name": "cauHinh",
+                  "type": "attribute",
+                  "label": "cauHinh",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.12
+                },
+                {
+                  "name": "matKhau",
+                  "type": "attribute",
+                  "label": "matKhau",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.13
+                },
+                {
+                  "name": "phienBanLich",
+                  "type": "attribute",
+                  "label": "phienBanLich",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.14
+                },
+                {
+                  "name": "loiCauHinh",
+                  "type": "attribute",
+                  "label": "loiCauHinh",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.15
+                }
+              ]
+            }
+          ],
+          "settings": {
+            "cheDo": "chuyen_can"
+          },
+          "timewindow": {
+            "realtime": {
+              "timewindowMs": 60000
+            }
+          }
+        }
+      },
+      "185c829b-f9a6-5ecc-a695-010bb752b673": {
+        "id": "185c829b-f9a6-5ecc-a695-010bb752b673",
+        "sizeX": 14,
+        "sizeY": 10,
+        "row": 0,
+        "col": 0,
+        "typeFullFqn": "tenant.cham_cong",
+        "type": "latest",
+        "config": {
+          "showTitle": false,
+          "title": "Lịch sử",
+          "backgroundColor": "#ffffff",
+          "color": "rgba(0, 0, 0, 0.87)",
+          "padding": "12px",
+          "dropShadow": true,
+          "enableFullscreen": true,
+          "enableDataExport": false,
+          "borderRadius": "10px",
+          "widgetStyle": {},
+          "widgetCss": "",
+          "titleStyle": {
+            "fontSize": "16px",
+            "fontWeight": 500
+          },
+          "showTitleIcon": false,
+          "useDashboardTimewindow": false,
+          "showLegend": false,
+          "actions": {},
+          "noDataDisplayMessage": "",
+          "datasources": [
+            {
+              "type": "entity",
+              "name": null,
+              "entityAliasId": "54debea6-d10f-5b63-a84b-2e7a62da9e43",
+              "filterId": null,
+              "dataKeys": [
+                {
+                  "name": "cua",
+                  "type": "timeseries",
+                  "label": "cua",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.01
+                },
+                {
+                  "name": "khoaThietBi",
+                  "type": "timeseries",
+                  "label": "khoaThietBi",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.02
+                },
+                {
+                  "name": "soLanSai",
+                  "type": "timeseries",
+                  "label": "soLanSai",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.03
+                },
+                {
+                  "name": "stt",
+                  "type": "timeseries",
+                  "label": "stt",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.04
+                },
+                {
+                  "name": "suKien",
+                  "type": "timeseries",
+                  "label": "suKien",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.05
+                },
+                {
+                  "name": "maNV",
+                  "type": "timeseries",
+                  "label": "maNV",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.06
+                },
+                {
+                  "name": "ketQua",
+                  "type": "timeseries",
+                  "label": "ketQua",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.07
+                },
+                {
+                  "name": "active",
+                  "type": "attribute",
+                  "label": "active",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.08
+                },
+                {
+                  "name": "nhanVien",
+                  "type": "attribute",
+                  "label": "nhanVien",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.09
+                },
+                {
+                  "name": "lichVaoCua",
+                  "type": "attribute",
+                  "label": "lichVaoCua",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.1
+                },
+                {
+                  "name": "gioLam",
+                  "type": "attribute",
+                  "label": "gioLam",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.11
+                },
+                {
+                  "name": "cauHinh",
+                  "type": "attribute",
+                  "label": "cauHinh",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.12
+                },
+                {
+                  "name": "matKhau",
+                  "type": "attribute",
+                  "label": "matKhau",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.13
+                },
+                {
+                  "name": "phienBanLich",
+                  "type": "attribute",
+                  "label": "phienBanLich",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.14
+                },
+                {
+                  "name": "loiCauHinh",
+                  "type": "attribute",
+                  "label": "loiCauHinh",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.15
+                }
+              ]
+            }
+          ],
+          "settings": {
+            "cheDo": "lich_su"
+          },
+          "timewindow": {
+            "realtime": {
+              "timewindowMs": 60000
+            }
+          }
+        }
+      },
+      "fde022ab-0789-5f19-8d79-26c0206b0ac6": {
+        "id": "fde022ab-0789-5f19-8d79-26c0206b0ac6",
+        "sizeX": 10,
+        "sizeY": 10,
+        "row": 0,
+        "col": 0,
+        "typeFullFqn": "system.alarm_widgets.alarms_table",
+        "type": "alarm",
+        "config": {
+          "showTitle": true,
+          "title": "Cảnh báo đi muộn",
+          "backgroundColor": "#ffffff",
+          "color": "rgba(0, 0, 0, 0.87)",
+          "padding": "12px",
+          "dropShadow": true,
+          "enableFullscreen": true,
+          "enableDataExport": false,
+          "borderRadius": "10px",
+          "widgetStyle": {},
+          "widgetCss": "",
+          "titleStyle": {
+            "fontSize": "16px",
+            "fontWeight": 500
+          },
+          "showTitleIcon": false,
+          "useDashboardTimewindow": false,
+          "showLegend": false,
+          "actions": {},
+          "noDataDisplayMessage": "",
+          "displayTimewindow": true,
+          "datasources": [],
+          "alarmsPollingInterval": 5,
+          "alarmsMaxCountLoad": 0,
+          "alarmsFetchSize": 100,
+          "pageSize": 1024,
+          "timewindow": {
+            "selectedTab": 0,
+            "realtime": {
+              "realtimeType": 0,
+              "timewindowMs": 2592000000
+            }
+          },
+          "settings": {
+            "enableSelection": false,
+            "enableSearch": true,
+            "displayDetails": true,
+            "allowAcknowledgment": false,
+            "allowClear": false,
+            "allowAssign": false,
+            "displayActivity": false,
+            "displayPagination": true,
+            "defaultPageSize": 10,
+            "defaultSortOrder": "-createdTime",
+            "enableSelectColumnDisplay": false,
+            "enableStickyAction": false,
+            "enableFilter": true,
+            "alarmsTitle": "Cảnh báo đi muộn"
+          },
+          "alarmSource": {
+            "type": "entity",
+            "name": "alarms",
+            "entityAliasId": "54debea6-d10f-5b63-a84b-2e7a62da9e43",
+            "filterId": null,
+            "dataKeys": [
+              {
+                "name": "createdTime",
+                "type": "alarm",
+                "label": "Thời gian",
+                "color": "#2196f3",
+                "settings": {},
+                "_hash": 0.1
+              },
+              {
+                "name": "type",
+                "type": "alarm",
+                "label": "Cảnh báo",
+                "color": "#2196f3",
+                "settings": {},
+                "_hash": 0.2
+              },
+              {
+                "name": "severity",
+                "type": "alarm",
+                "label": "Mức",
+                "color": "#2196f3",
+                "settings": {},
+                "_hash": 0.3
+              },
+              {
+                "name": "status",
+                "type": "alarm",
+                "label": "Trạng thái",
+                "color": "#2196f3",
+                "settings": {},
+                "_hash": 0.4
+              }
+            ]
+          },
+          "alarmFilterConfig": {
+            "statusList": [],
+            "severityList": [],
+            "typeList": [
+              "Nhân viên đi muộn"
+            ],
+            "searchPropagatedAlarms": false
+          }
+        }
+      }
+    },
+    "filters": {},
+    "entityAliases": {
+      "54debea6-d10f-5b63-a84b-2e7a62da9e43": {
+        "id": "54debea6-d10f-5b63-a84b-2e7a62da9e43",
+        "alias": "Thiết bị cửa",
+        "filter": {
+          "type": "entityName",
+          "resolveMultiple": false,
+          "entityType": "DEVICE",
+          "entityNameFilter": "cua-cham-cong-1"
+        }
+      }
+    },
+    "states": {
+      "default": {
+        "name": "Chấm công - Chuyên cần",
+        "root": true,
+        "layouts": {
+          "main": {
+            "widgets": {
+              "6d0cb75b-11d1-5d15-b9ad-a60968726f13": {
+                "sizeX": 24,
+                "sizeY": 11,
+                "row": 0,
+                "col": 0,
+                "mobileOrder": 0,
+                "mobileHeight": 9
+              },
+              "185c829b-f9a6-5ecc-a695-010bb752b673": {
+                "sizeX": 14,
+                "sizeY": 10,
+                "row": 11,
+                "col": 0,
+                "mobileOrder": 1,
+                "mobileHeight": 8
+              },
+              "fde022ab-0789-5f19-8d79-26c0206b0ac6": {
+                "sizeX": 10,
+                "sizeY": 10,
+                "row": 11,
+                "col": 14,
+                "mobileOrder": 2,
+                "mobileHeight": 6
+              }
+            },
+            "gridSettings": {
+              "backgroundColor": "#eef1f5",
+              "color": "rgba(0,0,0,0.87)",
+              "columns": 24,
+              "margin": 12,
+              "outerMargin": true,
+              "backgroundSizeMode": "100%",
+              "autoFillHeight": false,
+              "mobileAutoFillHeight": false,
+              "mobileRowHeight": 70,
+              "layoutType": "default"
+            }
+          }
+        }
+      }
+    },
+    "timewindow": {
+      "selectedTab": 0,
+      "realtime": {
+        "interval": 1000,
+        "timewindowMs": 60000
+      },
+      "aggregation": {
+        "type": "NONE",
+        "limit": 25000
+      }
+    },
+    "settings": {
+      "stateControllerId": "entity",
+      "showTitle": true,
+      "showDashboardsSelect": false,
+      "showEntitiesSelect": false,
+      "showFilters": false,
+      "showDashboardTimewindow": false,
+      "showDashboardExport": false,
+      "showUpdateDashboardImage": false,
+      "toolbarAlwaysOpen": true,
+      "hideToolbar": false
+    }
+  }
+}
