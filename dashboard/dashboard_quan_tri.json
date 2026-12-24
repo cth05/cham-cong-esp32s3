@@ -717,7 +717,184 @@
       },
       "3cc2efa8-1658-5f89-8299-27e890d63861": {
         "id": "3cc2efa8-1658-5f89-8299-27e890d63861",
-        "sizeX": 24,
+        "sizeX": 10,
+        "sizeY": 7,
+        "row": 0,
+        "col": 0,
+        "typeFullFqn": "tenant.cham_cong",
+        "type": "latest",
+        "config": {
+          "showTitle": false,
+          "title": "Cấu hình thiết bị",
+          "backgroundColor": "#ffffff",
+          "color": "rgba(0, 0, 0, 0.87)",
+          "padding": "12px",
+          "dropShadow": true,
+          "enableFullscreen": true,
+          "enableDataExport": false,
+          "borderRadius": "10px",
+          "widgetStyle": {},
+          "widgetCss": "",
+          "titleStyle": {
+            "fontSize": "16px",
+            "fontWeight": 500
+          },
+          "showTitleIcon": false,
+          "useDashboardTimewindow": false,
+          "showLegend": false,
+          "actions": {},
+          "noDataDisplayMessage": "",
+          "datasources": [
+            {
+              "type": "entity",
+              "name": null,
+              "entityAliasId": "54debea6-d10f-5b63-a84b-2e7a62da9e43",
+              "filterId": null,
+              "dataKeys": [
+                {
+                  "name": "cua",
+                  "type": "timeseries",
+                  "label": "cua",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.01
+                },
+                {
+                  "name": "khoaThietBi",
+                  "type": "timeseries",
+                  "label": "khoaThietBi",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.02
+                },
+                {
+                  "name": "soLanSai",
+                  "type": "timeseries",
+                  "label": "soLanSai",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.03
+                },
+                {
+                  "name": "stt",
+                  "type": "timeseries",
+                  "label": "stt",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.04
+                },
+                {
+                  "name": "suKien",
+                  "type": "timeseries",
+                  "label": "suKien",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.05
+                },
+                {
+                  "name": "maNV",
+                  "type": "timeseries",
+                  "label": "maNV",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.06
+                },
+                {
+                  "name": "ketQua",
+                  "type": "timeseries",
+                  "label": "ketQua",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.07
+                },
+                {
+                  "name": "active",
+                  "type": "attribute",
+                  "label": "active",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.08
+                },
+                {
+                  "name": "nhanVien",
+                  "type": "attribute",
+                  "label": "nhanVien",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.09
+                },
+                {
+                  "name": "lichVaoCua",
+                  "type": "attribute",
+                  "label": "lichVaoCua",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.1
+                },
+                {
+                  "name": "gioLam",
+                  "type": "attribute",
+                  "label": "gioLam",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.11
+                },
+                {
+                  "name": "cauHinh",
+                  "type": "attribute",
+                  "label": "cauHinh",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.12
+                },
+                {
+                  "name": "matKhau",
+                  "type": "attribute",
+                  "label": "matKhau",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.13
+                },
+                {
+                  "name": "phienBanLich",
+                  "type": "attribute",
+                  "label": "phienBanLich",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.14
+                },
+                {
+                  "name": "loiCauHinh",
+                  "type": "attribute",
+                  "label": "loiCauHinh",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.15
+                },
+                {
+                  "name": "sinhTrac",
+                  "type": "attribute",
+                  "label": "sinhTrac",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.16
+                }
+              ]
+            }
+          ],
+          "settings": {
+            "cheDo": "cau_hinh"
+          },
+          "timewindow": {
+            "realtime": {
+              "timewindowMs": 60000
+            }
+          }
+        }
+      },
+      "e5110354-433a-5abb-87e4-628034aad60e": {
+        "id": "e5110354-433a-5abb-87e4-628034aad60e",
+        "sizeX": 14,
         "sizeY": 7,
         "row": 0,
         "col": 0,
@@ -875,11 +1052,19 @@
                 "mobileHeight": 8
               },
               "3cc2efa8-1658-5f89-8299-27e890d63861": {
-                "sizeX": 24,
+                "sizeX": 10,
                 "sizeY": 7,
                 "row": 18,
                 "col": 0,
                 "mobileOrder": 4,
+                "mobileHeight": 7
+              },
+              "e5110354-433a-5abb-87e4-628034aad60e": {
+                "sizeX": 14,
+                "sizeY": 7,
+                "row": 18,
+                "col": 10,
+                "mobileOrder": 5,
                 "mobileHeight": 6
               }
             },

@@ -104,13 +104,14 @@ Lượt đầu trong ngày là **giờ vào**, lượt sau là **giờ ra**. C�
 | Trạng thái cửa | Xem bo trực tuyến, cửa đóng/mở, khóa. **Mở cửa từ xa**, **Khóa cửa**, **Mở khóa thiết bị**, **Đổi mật khẩu quản trị** |
 | Nhân viên | Thêm, xóa nhân viên; **Đặt mật khẩu**; **Vân tay**, **Khuôn mặt** để đăng ký. Bấm đăng ký xong, người đó làm theo hướng dẫn trên LCD trong 30 giây |
 | Lịch vào cửa và giờ làm | Chọn ngày, khung giờ được vào; giờ vào, giờ ra, số phút cho trễ |
+| Cấu hình thiết bị | Cửa tự đóng sau, số lần sai tối đa, ngưỡng khuôn mặt, đèn tắt sau, PIR kẹt sau |
 | Lịch sử | Lọc theo ngày, nhân viên, kết quả; **Xuất CSV** |
 
 **Dashboard Chuyên cần:** số người đã đến hôm nay, số lượt đi muộn, về sớm; bảng theo ngày hoặc theo tuần; cảnh báo đi muộn; **Xuất CSV**.
 
 **Cảnh báo** (biểu tượng chuông): Thiết bị bị khóa, Mất kết nối khóa cửa, Nhân viên đi muộn, PIR kẹt.
 
-**Chỉnh nhanh không cần nạp lại firmware:** vào thiết bị `cua-cham-cong-1` → **Attributes** → **Shared attributes** → sửa `cauHinh`:
+**Chỉnh nhanh không cần nạp lại firmware:** khung **Cấu hình thiết bị** trên dashboard Quản trị (nhập số, bấm **Lưu và gửi xuống thiết bị**; nhập ngoài khoảng thì báo lỗi, không gửi). Cũng sửa được tay ở thiết bị `cua-cham-cong-1` → **Attributes** → **Shared attributes** → `cauHinh`:
 
 | Khóa | Mặc định | Ý nghĩa |
 |---|---|---|

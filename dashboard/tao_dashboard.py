@@ -67,12 +67,12 @@ def main():
     doc = lambda ten: (GOC / "widget" / ten).read_text(encoding="utf-8")
     mac_dinh = cau_hinh("Chấm công", {"datasources": [], "settings": {"cheDo": "dieu_khien"}, "timewindow": {"realtime": {"timewindowMs": 60000}}})
     ket_qua = {
-        "widget_cham_cong.json": {"fqn": FQN, "name": "Chấm công", "deprecated": False, "image": None, "description": "Điều khiển cửa, nhân viên, mật khẩu, lịch, lịch sử và chuyên cần.", "tags": [],
+        "widget_cham_cong.json": {"fqn": FQN, "name": "Chấm công", "deprecated": False, "image": None, "description": "Điều khiển cửa, nhân viên, mật khẩu, lịch, cấu hình thiết bị, lịch sử và chuyên cần.", "tags": [],
                                   "descriptor": {"type": "latest", "sizeX": 10, "sizeY": 6, "resources": [], "templateHtml": "", "templateCss": doc("cham_cong.css"), "controllerScript": doc("cham_cong.js"),
                                                  "settingsForm": [], "dataKeySettingsForm": [], "defaultConfig": json.dumps(mac_dinh, ensure_ascii=False)}},
         "dashboard_quan_tri.json": dashboard("Chấm công - Quản trị", [
             (cham_cong("dieu_khien", "Trạng thái cửa"), 0, 0, 10, 5, 4), (cham_cong("nhan_vien", "Nhân viên"), 10, 0, 14, 8, 8), (cham_cong("lich", "Lịch và giờ làm"), 0, 5, 10, 13, 9),
-            (cham_cong("lich_su", "Lịch sử"), 10, 8, 14, 10, 8), (bang_canh_bao("Cảnh báo", [], True), 0, 18, 24, 7, 6)]),
+            (cham_cong("lich_su", "Lịch sử"), 10, 8, 14, 10, 8), (cham_cong("cau_hinh", "Cấu hình thiết bị"), 0, 18, 10, 7, 7), (bang_canh_bao("Cảnh báo", [], True), 10, 18, 14, 7, 6)]),
         "dashboard_chuyen_can.json": dashboard("Chấm công - Chuyên cần", [
             (cham_cong("chuyen_can", "Chuyên cần"), 0, 0, 24, 11, 9), (cham_cong("lich_su", "Lịch sử"), 0, 11, 14, 10, 8), (bang_canh_bao("Cảnh báo đi muộn", ["Nhân viên đi muộn"], False), 14, 11, 10, 10, 6)]),
     }

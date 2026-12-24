@@ -1,5 +1,5 @@
 // Widget chấm công cho ThingsBoard. Phần hiển thị chọn bằng settings.cheDo:
-// dieu_khien, nhan_vien, lich (quản trị viên), lich_su, chuyen_can (quản trị viên và quản lý).
+// dieu_khien, nhan_vien, lich, cau_hinh (quản trị viên), lich_su, chuyen_can (quản trị viên và quản lý).
 // Nhân viên mở cửa bằng trang Wi-Fi trên bo (http://<địa chỉ bo>/), không qua ThingsBoard.
 // Quy ước dữ liệu và lệnh: api/thingsboard_api.md
 
@@ -342,6 +342,60 @@ function dungLich() {
     };
 }
 
+// --- cấu hình thiết bị (thuộc tính cauHinh) ---
+
+// [khóa, nhãn, mặc định, nhỏ nhất, lớn nhất, bước, giải thích]. Khoảng lấy đúng như firmware (api/thingsboard_api.md mục 3).
+var CAU_HINH = [
+    ['tuKhoaSau', 'Cửa tự đóng sau (giây)', 5, 1, 60, 1, 'Cửa mở bao lâu thì tự đóng.'],
+    ['soLanSaiToiDa', 'Số lần sai tối đa', 3, 1, 10, 1, 'Sai liên tiếp bao nhiêu lần thì khóa thiết bị và kêu còi.'],
+    ['nguongMat', 'Ngưỡng khuôn mặt', 0.5, 0.3, 0.95, 0.05, 'Cao hơn: khó nhận nhầm người nhưng dễ không nhận ra.'],
+    ['denTatSau', 'Đèn tắt sau (giây)', 30, 5, 3600, 1, 'Hết người bao lâu thì tắt đèn.'],
+    ['pirKetSau', 'PIR kẹt sau (giây)', 120, 10, 3600, 1, 'PIR báo có người liên tục bao lâu thì coi là kẹt.']];
+
+function dungCauHinh() {
+    var than = el('div'), dongBo = el('span', { class: 'nhan' }), tb = el('p', { class: 'bao', role: 'status' });
+    var o = {}, cu = '', daSua = false;
+    goc.append(el('div', { class: 'hang dau' }, [el('h3', { text: 'Cấu hình thiết bị' }), dongBo]), than, tb);
+    function ve() {
+        var ch = D.cauHinh || {};
+        than.replaceChildren.apply(than, [el('div', { class: 'hang', style: 'align-items:flex-start' }, CAU_HINH.map(function (c) {
+            var gia = ch[c[0]] !== undefined ? ch[c[0]] : c[2];
+            var x = oNhap(c[1], { type: 'number', min: c[3], max: c[4], step: c[5], value: gia, required: true, style: 'width:120px', title: c[6] });
+            x.o.addEventListener('input', function () { daSua = true; });
+            o[c[0]] = x.o;
+            x.nhan.append(el('span', { class: 'phu', text: c[3] + ' – ' + c[4] + (ch[c[0]] === undefined ? ', mặc định' : '') }));
+            return x.nhan;
+        })), el('div', { class: 'hang', style: 'margin-top:10px' }, [
+            nut('Lưu và gửi xuống thiết bị', 'chinh', luu),
+            nut('Về mặc định', 'nho', function () { CAU_HINH.forEach(function (c) { o[c[0]].value = c[2]; }); daSua = true; bao(tb, 'Đã điền giá trị mặc định, bấm Lưu để gửi.', 'canh'); })])]);
+    }
+    async function luu() {
+        var moi = Object.assign({}, chinhQuy(D.cauHinh || {}));
+        for (var i = 0; i < CAU_HINH.length; i++) {
+            var c = CAU_HINH[i], v = o[c[0]].value.trim().replace(',', '.'), n = +v;
+            if (v === '' || isNaN(n) || n < c[3] || n > c[4] || (c[5] === 1 && n % 1)) {
+                bao(tb, c[1] + ' phải là ' + (c[5] === 1 ? 'số nguyên ' : 'số ') + 'từ ' + c[3] + ' đến ' + c[4] + '.', 'xau');
+                o[c[0]].focus();
+                return;
+            }
+            moi[c[0]] = n;
+        }
+        try {
+            await luuCauHinh('cauHinh', moi);
+            daSua = false;
+            bao(tb, trucTuyen() ? 'Đã lưu. Thiết bị áp dụng ngay.' : 'Đã lưu. Thiết bị đang ngoại tuyến, sẽ nhận khi kết nối lại.', 'tot');
+        } catch (loi) { bao(tb, 'Không lưu được cấu hình.', 'xau'); }
+    }
+    capNhat = function () {
+        dongBo.className = 'nhan ' + (D.loiCauHinh ? 'xau' : trucTuyen() ? 'tot' : 'canh');
+        dongBo.textContent = D.loiCauHinh ? 'Thiết bị báo lỗi: ' + D.loiCauHinh : trucTuyen() ? 'Thiết bị trực tuyến' : 'Thiết bị ngoại tuyến';
+        var moi = JSON.stringify(D.cauHinh || {});
+        if (moi === cu || daSua) { return; }
+        cu = moi;
+        ve();
+    };
+}
+
 // --- khoảng ngày dùng chung cho lịch sử và chuyên cần ---
 
 function khoangNgay(truoc, tai) {
@@ -457,7 +511,7 @@ function dungChuyenCan() {
 self.onInit = function () {
     goc = el('div', { class: 'cc' });
     self.ctx.$container.append(goc);
-    var che = { dieu_khien: dungDieuKhien, nhan_vien: dungNhanVien, lich: dungLich, lich_su: dungLichSu, chuyen_can: dungChuyenCan }[self.ctx.settings.cheDo];
+    var che = { dieu_khien: dungDieuKhien, nhan_vien: dungNhanVien, lich: dungLich, cau_hinh: dungCauHinh, lich_su: dungLichSu, chuyen_can: dungChuyenCan }[self.ctx.settings.cheDo];
     if (!che) { goc.append(el('p', { text: 'Chưa chọn phần hiển thị (settings.cheDo).' })); return; }
     che();
     self.onDataUpdated();
