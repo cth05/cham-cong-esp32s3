@@ -40,7 +40,7 @@ static const char *const PHIEN_BAN = "0.1.0";
 static const int CHAN_DUNG[] = {4, 13, 14, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33};
 
 // Chân và dải xung đọc chung chỗ với firmware thu_servo_wroom, nên chỉnh ở trang thử servo vẫn giữ
-static int32_t chan = 14, xung_min = 500, xung_max = 2400, goc_mo = 30, goc_dong = 0;
+static int32_t chan = 14, xung_min = 500, xung_max = 2400, goc_mo = 90, goc_dong = 0;
 static SemaphoreHandle_t khoa;          // giữ cho trạng thái cửa không bị hai task đổi cùng lúc
 static bool cua_mo = false;
 static int64_t dong_luc = 0;            // ms

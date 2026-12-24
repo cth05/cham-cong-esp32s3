@@ -475,9 +475,21 @@ static void ve_nen(ThietBi &tb)
     if (!s_noi) {
         loi.push_back("Mat mang");
     }
+    // Có người: dòng 2 đổi lần lượt giữa "hoac dat van tay" và IP trang nhân viên (http://<IP>/), mỗi dòng 2 giây
     bool co_nguoi = tai_cho::den_bat();
-    size_t luot = dong_ho_ms() / 2000 % (loi.size() + 1);
-    tai_cho::dat_nen(co_nguoi ? "Bam * quet mat" : "San sang", luot ? loi[luot - 1] : co_nguoi ? "hoac dat van tay" : gio_lcd());
+    std::vector<std::string> dong2;
+    if (co_nguoi) {
+        dong2.push_back("hoac dat van tay");
+        std::string ip = mang::dia_chi_ip();
+        if (!ip.empty()) {
+            dong2.push_back(ip.size() <= 13 ? "IP " + ip : ip);  // LCD 16 ký tự
+        }
+    } else {
+        dong2.push_back(gio_lcd());
+    }
+    dong2.insert(dong2.end(), loi.begin(), loi.end());
+    size_t luot = dong_ho_ms() / 2000 % dong2.size();
+    tai_cho::dat_nen(co_nguoi ? "Bam * quet mat" : "San sang", dong2[luot]);
 }
 
 // Lệnh mở cửa từ dashboard: bo khóa cửa đang mất thì báo ngay, không ghi là đã mở
