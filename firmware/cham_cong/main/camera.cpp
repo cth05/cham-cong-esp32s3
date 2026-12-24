@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cstring>
+#include <map>
 #include <mutex>
 
 static const char *TAG = "camera";
@@ -51,6 +52,7 @@ static uint32_t s_jpg_lan = 0;
 // Những gì trang xem camera hiển thị
 static std::mutex s_khoa_tt;
 static std::string s_tt_mat = "{\"tt\":\"tat\"}", s_tt_dk = "null", s_tt_nguoi = "[]";
+static std::map<std::string, int> s_so_mau;
 static std::atomic<bool> s_dang_quet{false}, s_dang_dk{false};
 
 static int bay_gio()
@@ -73,6 +75,7 @@ static void dat_tt(std::string &muc, const char *mau, ...)
 static void cap_nhat_nguoi()
 {
     std::string ra = "[";
+    std::map<std::string, int> dem;
     for (int i = 0; i < s_db.count();) {
         const char *ten = s_db.name_at(i);
         int n = 0;
@@ -81,9 +84,11 @@ static void cap_nhat_nguoi()
             n++;
         }
         ra += (ra.size() > 1 ? ",{\"ten\":\"" : "{\"ten\":\"") + std::string(ten) + "\",\"n\":" + std::to_string(n) + "}";
+        dem[ten] += n;
     }
     std::lock_guard k(s_khoa_tt);
     s_tt_nguoi = ra + "]";
+    s_so_mau = std::move(dem);
 }
 
 static esp_err_t bat_camera()
@@ -412,6 +417,12 @@ bool camera::dang_ky(const std::string &ten) { return gui_lenh(Lenh::DANG_KY, te
 void camera::huy_dang_ky() { gui_lenh(Lenh::HUY); }
 void camera::xoa(const std::string &ten) { gui_lenh(Lenh::XOA, ten); }
 void camera::xoay_180() { gui_lenh(Lenh::XOAY); }
+int camera::so_mau(const std::string &ten)
+{
+    std::lock_guard k(s_khoa_tt);
+    auto i = s_so_mau.find(ten);
+    return i == s_so_mau.end() ? 0 : i->second;
+}
 void camera::dat_nguong(float nguong) { s_nguong = nguong; }
 void camera::them_nguoi_xem(int so) { s_nguoi_xem += so; }
 

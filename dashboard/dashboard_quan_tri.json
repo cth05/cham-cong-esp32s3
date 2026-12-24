@@ -162,6 +162,14 @@
                   "color": "#2196f3",
                   "settings": {},
                   "_hash": 0.15
+                },
+                {
+                  "name": "sinhTrac",
+                  "type": "attribute",
+                  "label": "sinhTrac",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.16
                 }
               ]
             }
@@ -331,6 +339,14 @@
                   "color": "#2196f3",
                   "settings": {},
                   "_hash": 0.15
+                },
+                {
+                  "name": "sinhTrac",
+                  "type": "attribute",
+                  "label": "sinhTrac",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.16
                 }
               ]
             }
@@ -500,6 +516,14 @@
                   "color": "#2196f3",
                   "settings": {},
                   "_hash": 0.15
+                },
+                {
+                  "name": "sinhTrac",
+                  "type": "attribute",
+                  "label": "sinhTrac",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.16
                 }
               ]
             }
@@ -669,6 +693,14 @@
                   "color": "#2196f3",
                   "settings": {},
                   "_hash": 0.15
+                },
+                {
+                  "name": "sinhTrac",
+                  "type": "attribute",
+                  "label": "sinhTrac",
+                  "color": "#2196f3",
+                  "settings": {},
+                  "_hash": 0.16
                 }
               ]
             }

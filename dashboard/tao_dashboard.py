@@ -13,7 +13,7 @@ FQN = "cham_cong"
 ALIAS = str(uuid.uuid5(uuid.NAMESPACE_URL, "cham-cong/thiet-bi"))
 
 KHOA = [("timeseries", k) for k in ("cua", "khoaThietBi", "soLanSai", "stt", "suKien", "maNV", "ketQua")] + [
-    ("attribute", k) for k in ("active", "nhanVien", "lichVaoCua", "gioLam", "cauHinh", "matKhau", "phienBanLich", "loiCauHinh")]
+    ("attribute", k) for k in ("active", "nhanVien", "lichVaoCua", "gioLam", "cauHinh", "matKhau", "phienBanLich", "loiCauHinh", "sinhTrac")]
 
 
 def nguon(khoa):

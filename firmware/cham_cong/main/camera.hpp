@@ -24,6 +24,7 @@ void quet();
 bool dang_ky(const std::string &ten);
 void huy_dang_ky();
 void xoa(const std::string &ten);
+int so_mau(const std::string &ten);  // số mẫu khuôn mặt đã lưu của người đó
 void xoay_180();
 void dat_nguong(float nguong);
 

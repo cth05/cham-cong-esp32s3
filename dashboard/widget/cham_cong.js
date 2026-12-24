@@ -164,6 +164,14 @@ function datMatKhau(ma) {
     }, 'Mật khẩu mới');
 }
 function coMatKhau(ma) { return !!(D.matKhau || {})[ma]; }
+// sinhTrac do thiết bị gửi: {"NV1": {"mat": 5, "vanTay": 1}}; vanTay là số ô, false là chưa có, null là không thấy cảm biến
+function sinhTrac(ma) { return ((D.sinhTrac || {})[ma]) || {}; }
+function oMat(ma) { var n = sinhTrac(ma).mat; return D.sinhTrac === undefined ? ['Chưa rõ', 'canh'] : n > 0 ? ['Đã có', 'tot'] : ['Chưa có', 'xau']; }
+function oVanTay(ma) {
+    var v = sinhTrac(ma).vanTay;
+    if (D.sinhTrac === undefined || v === undefined) { return ['Chưa rõ', 'canh']; }
+    return v === null ? ['Không thấy cảm biến', 'canh'] : v === false ? ['Chưa có', 'xau'] : ['Đã có (ô ' + v + ')', 'tot'];
+}
 
 // --- điều khiển cửa ---
 
@@ -231,10 +239,10 @@ function dungNhanVien() {
             bao(tb, (dat ? 'Đã đăng ký ' : 'Chưa đăng ký được ') + cho.loai + ' cho ' + tenNV(cho.ma) + '.', dat ? 'tot' : 'xau');
             cho = null;
         }
-        var moi = JSON.stringify([D.nhanVien, D.matKhau, trucTuyen()]);
+        var moi = JSON.stringify([D.nhanVien, D.matKhau, D.sinhTrac, trucTuyen()]);
         if (moi === cu) { return; }
         cu = moi;
-        bangO.replaceChildren(bang(['Mã', 'Họ tên', 'Mật khẩu', 'Thao tác'], maNV().map(function (ma) {
+        bangO.replaceChildren(bang(['Mã', 'Họ tên', 'Khuôn mặt', 'Vân tay', 'Mật khẩu', 'Thao tác'], maNV().map(function (ma) {
             var lenh = [
                 nut('Khuôn mặt', 'nho', function () { dangKy(ma, 'dangKyKhuonMat', 'khuôn mặt'); }),
                 nut('Vân tay', 'nho', function () { dangKy(ma, 'dangKyVanTay', 'vân tay'); }),
@@ -242,7 +250,7 @@ function dungNhanVien() {
             lenh.forEach(function (b) { b.disabled = !trucTuyen(); });
             // Đặt mật khẩu chỉ sửa thuộc tính trên ThingsBoard nên làm được cả khi thiết bị mất kết nối.
             lenh.splice(2, 0, nut(coMatKhau(ma) ? 'Đổi mật khẩu' : 'Đặt mật khẩu', 'nho', async function () { if (await datMatKhau(ma)) { bao(tb, 'Đã lưu mật khẩu cho ' + ma + '.', 'tot'); } }));
-            return [ma, tenNV(ma), coMatKhau(ma) ? 'Đã đặt' : 'Chưa đặt', el('div', { class: 'hang' }, lenh)];
+            return [ma, tenNV(ma), nhan(oMat(ma)), nhan(oVanTay(ma)), nhan(coMatKhau(ma) ? ['Đã đặt', 'tot'] : ['Chưa đặt', 'xau']), el('div', { class: 'hang' }, lenh)];
         }), 'Chưa có nhân viên nào.'));
     };
 }

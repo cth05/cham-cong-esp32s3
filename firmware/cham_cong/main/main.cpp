@@ -402,6 +402,33 @@ static void bao_tai_cho()
     }
 }
 
+// Nhân viên nào đã có khuôn mặt, vân tay: thuộc tính sinhTrac, gửi khi đổi (dashboard hiện ở bảng nhân viên).
+// vanTay: số ô nếu có mẫu, false nếu chưa, null khi không thấy cảm biến.
+static std::string s_sinh_trac_da_gui;
+
+static void bao_sinh_trac(ThietBi &tb)
+{
+    if (!s_noi) {
+        return;
+    }
+    std::string j = "{\"sinhTrac\":{";
+    bool dau = true;
+    for (const auto &[ma, ten] : tb.nhan_vien()) {
+        std::string vt = "null";
+        if (tai_cho::van_tay_co()) {
+            int o = bang_o::o_cua(ma, tb.nhan_vien(), tai_cho::suc_chua(), false);
+            vt = o >= 0 && tai_cho::o_co_mau(o) ? std::to_string(o) : "false";
+        }
+        j += std::string(dau ? "" : ",") + "\"" + ma + "\":{\"mat\":" + std::to_string(camera::so_mau(ma)) + ",\"vanTay\":" + vt + "}";
+        dau = false;
+    }
+    j += "}}";
+    if (j != s_sinh_trac_da_gui) {
+        s_sinh_trac_da_gui = j;
+        mang::phat(CHU_DE + "attributes", j, 1);
+    }
+}
+
 static void tin_tai_cho(ThietBi &tb, tai_cho::Tin tin, int so, const std::string &chu)
 {
     switch (tin) {
@@ -589,6 +616,7 @@ static void tin_mang(ThietBi &tb, BoGui &bo_gui, mang::Tin tin, int so, const st
         tb.bao_trang_thai();
         bao_cua();
         bao_tai_cho();
+        s_sinh_trac_da_gui.clear();  // vừa nối lại: gửi lại cho chắc
         break;
     case mang::Tin::MAT_NOI:
         if (s_noi) {
@@ -702,6 +730,7 @@ extern "C" void app_main(void)
         if (dong_ho_ms() - lan_lcd >= NHIP_LCD_MS) {
             lan_lcd = dong_ho_ms();
             ve_nen(tb);
+            bao_sinh_trac(tb);
         }
     }
 }

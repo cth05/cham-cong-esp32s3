@@ -579,6 +579,30 @@ struct LenhVt {
 static QueueHandle_t s_lenh_vt;
 static std::atomic<bool> s_vt_co{false}, s_vt_ban{false};
 static std::atomic<int> s_so_mau{-1}, s_suc_chua{0};
+static std::mutex s_khoa_bang;
+static uint8_t s_bang_mau[64];  // ô 0..511, đọc lại sau khi tìm thấy cảm biến, đăng ký, xóa
+
+static void doc_bang_mau()
+{
+    uint8_t b[64] = {}, t[32];
+    for (int trang = 0; trang < 2 && trang * 256 < van_tay::suc_chua; trang++) {
+        if (!van_tay::doc_bang(trang, t)) {
+            return;  // giữ bảng cũ
+        }
+        memcpy(b + trang * 32, t, 32);
+    }
+    std::lock_guard k(s_khoa_bang);
+    memcpy(s_bang_mau, b, sizeof(b));
+}
+
+bool tai_cho::o_co_mau(int o)
+{
+    if (o < 0 || o >= 512) {
+        return false;
+    }
+    std::lock_guard k(s_khoa_bang);
+    return s_bang_mau[o / 8] >> (o % 8) & 1;
+}
 
 bool tai_cho::van_tay_co() { return s_vt_co; }
 int tai_cho::suc_chua() { return s_vt_co ? (int)s_suc_chua : 0; }
@@ -713,6 +737,7 @@ static void van_tay_task(void *)
                 if (van_tay::tim()) {
                     s_suc_chua = van_tay::suc_chua;
                     s_so_mau = van_tay::so_mau();
+                    doc_bang_mau();
                     s_vt_co = true;
                     loi_lien = 0;
                     da_bao_mat = false;
@@ -739,6 +764,7 @@ static void van_tay_task(void *)
             if (l.loai == LenhVt::XOA) {
                 int m = van_tay::xoa(l.o);
                 s_so_mau = van_tay::so_mau();
+                doc_bang_mau();
                 ESP_LOGI(TAG, "Vân tay: xóa ô %d %s, còn %d mẫu", l.o, m == 0 ? "xong" : "LỖI", (int)s_so_mau);
             } else {
                 dk.bat_dau(l);
@@ -764,6 +790,7 @@ static void van_tay_task(void *)
                 cho_nhac = true;  // ngón tay còn trên cảm biến thì không được tính là chấm công
                 nghi_den = bay_gio() + 3000;
                 s_so_mau = van_tay::so_mau();
+                doc_bang_mau();
             }
             cho_ms(150);
             continue;

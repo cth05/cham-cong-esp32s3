@@ -173,6 +173,14 @@ Dữ liệu sai định dạng thì thiết bị giữ cấu hình cũ và báo 
 
 Dashboard so `phienBanLich` với `lichVaoCua.phienBan` để hiện "đã đồng bộ". Từ phiên bản 2 không còn `muoi` và `thachThuc`.
 
+Thiết bị gửi thêm `sinhTrac` khi khởi động, khi nối lại và mỗi khi danh sách đổi (đăng ký, xóa, thêm nhân viên):
+
+```json
+{"sinhTrac": {"NV1": {"mat": 0, "vanTay": false}, "NV5": {"mat": 5, "vanTay": 5}}}
+```
+
+`mat` là số mẫu khuôn mặt đã lưu; `vanTay` là số ô có mẫu, `false` khi chưa có, `null` khi không thấy cảm biến. Bảng nhân viên trên dashboard Quản trị hiện hai cột Khuôn mặt, Vân tay từ thuộc tính này.
+
 ## 4. Lệnh (RPC từ dashboard xuống)
 
 Chỉ dashboard Quản trị gửi lệnh. Mọi lệnh là của quản trị viên, không cần mật khẩu. Sự kiện ghi `maNV: "ADMIN"` (riêng `xoaNhanVien` ghi mã bị xóa), `phuongThuc: "web"`, `gioCong: "khong_tinh"`.

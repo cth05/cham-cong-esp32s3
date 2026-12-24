@@ -130,6 +130,13 @@ inline int so_mau()
     return lenh(l, r, 2) == 0 ? r[0] << 8 | r[1] : -1;
 }
 
+// Bảng ô đã có mẫu: trang 0 là ô 0..255, trang 1 là ô 256..511; bit i của byte j là ô trang*256 + j*8 + i
+inline bool doc_bang(int trang, uint8_t (&ra)[32])
+{
+    const uint8_t l[] = {0x1F, (uint8_t)trang};
+    return lenh(l, ra, 32) == 0;
+}
+
 inline int chup()  // 0: có ngón tay, 2: không có
 {
     const uint8_t l[] = {0x01};

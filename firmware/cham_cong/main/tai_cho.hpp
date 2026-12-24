@@ -39,6 +39,7 @@ bool dang_ky_van_tay(int o, const std::string &ma);  // false: không có cảm 
 void xoa_van_tay(int o);
 bool van_tay_co();
 int suc_chua();  // 0 khi chưa thấy cảm biến
+bool o_co_mau(int o);  // ô đó đang có mẫu vân tay (theo bảng đọc từ cảm biến)
 
 bool den_bat();
 const char *che_do_den();  // "tu_dong", "bat_tay" hoặc "tat_tay" (nút BOOT)
